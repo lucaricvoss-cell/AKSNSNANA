@@ -22,7 +22,7 @@
 
 -- LouisHubUI library
 local _libOk, Library = pcall(function()
-    return loadstring(game:HttpGet("YOUR_RAW_URL"))()
+    return loadstring(game:HttpGet("https://raw.githubusercontent.com/lucaricvoss-cell/UI-LIBRARY/refs/heads/main/UI%20Library.lua"))()
 end)
 if not _libOk or type(Library) ~= "table" then
     warn("[LouisHub] LouisHubUI gagal load, cek YOUR_RAW_URL")
