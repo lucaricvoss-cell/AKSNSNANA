@@ -16,11 +16,12 @@
     Tab contoh bawaan library (Dashboard, Playground, Community,
     Server, Universal) dimatikan lewat ExampleTabs = false.
     Language dan Settings tetap ada di grup UI Library paling bawah.
+    Semua lock Premium dibuka: Tracker, Steal Instant, Travel Instant.
 ]]
 
 -- LouisHubUI library
 local _libOk, Library = pcall(function()
-    return loadstring(game:HttpGet("https://raw.githubusercontent.com/lucaricvoss-cell/UI-LIBRARY/refs/heads/main/UI%20Library.lua"))()
+    return loadstring(game:HttpGet("YOUR_RAW_URL"))()
 end)
 if not _libOk or type(Library) ~= "table" then
     warn("[LouisHub] LouisHubUI gagal load, cek YOUR_RAW_URL")
@@ -1140,7 +1141,7 @@ local function installTravelHook()
     return true
 end
 local function SetTravelMethod(value)
-    local method = value == "Walk" and "Walk" or "Reset"
+    local method = (value == "Walk" or value == "Instant") and value or "Reset"
     TravelState.Method = method
     TravelState.Enabled = false
     return method
@@ -4581,9 +4582,6 @@ local function SphinxStealTick(token, ctx)
     local oldSpeed = humanoid0 and humanoid0.WalkSpeed or 16
     local saved, hoverCharacter = {}, nil
     local chaseSpeed = math.clamp(math.max(oldSpeed, 75), 75, 350)
-    if StealState.Mode == "Instant" then
-        StealState.Mode = "Walk"
-    end
     local deadline, lastSwing, lastMoveTo, resetDone, dropped, lastTargetPos, instantAttempts, nextInstantAt = os.clock() + 45, 0, 0, false, false, nil, 0, 0
     while ctx.tokenValid(token) and StealState.Enabled and os.clock() < deadline do
         if LocalPlayer:GetAttribute("CarriedFruit") then
@@ -4795,36 +4793,16 @@ local function buildStealTab(tab, mutationNames, core, startLoop)
     modeElement = tab:CreateDropdown(
         {
             Name = "Mode",
-            Desc = "Walk: WalkTo player. Hover: hover Y5. Reset: reset-spawn near player. Instant khusus Premium",
-            Options = {"Walk", "Hover", "Reset", "Instant 🔒"},
+            Desc = "Walk: WalkTo player. Hover: hover Y5. Reset: reset-spawn near player. Instant: travel farm ke player",
+            Options = {"Walk", "Hover", "Reset", "Instant"},
             Default = "Walk",
             Flag = "CT2StealMode",
             Callback = function (v)
                 local mode = tostring(v or "Walk")
-                if mode == "Instant" or mode == "Instant 🔒" then
-                    local back = StealState.Mode
-                    if back == "Instant" then
-                        back = "Walk"
-                    end
-                    StealState.Mode = back
-                    extraNotify("Steal", "Mode Instant khusus Premium")
-                    task.defer(
-                        function ()
-                            if modeElement then
-                                for _,
-                                m in ipairs({"Set", "SetValue", "Update", "Refresh"}) do
-                                    local fn = modeElement[m]
-                                    if type(fn) == "function" then
-                                        pcall(fn, modeElement, back)
-                                        break
-                                    end
-                                end
-                            end
-                        end
-                    )
-                else
-                    StealState.Mode = mode
+                if mode == "Instant 🔒" then
+                    mode = "Instant"
                 end
+                StealState.Mode = mode
             end
         }
     )
@@ -5491,28 +5469,6 @@ local function MakeLouisShim()
         if state.count == 0 then
             fire(opts.Default == true)
         end
-        if opts.Name == "Hover carry" then
-            local speedFire, speedState = wrapCallback(function(value)
-                local speed = tonumber(value)
-                if speed then
-                    HoverSpeed.Value = math.clamp(speed, 1, 500)
-                end
-            end, normalizeInput)
-            local speedElement = createElement(tab, opts.Name, "CreateInput", {
-                Name = "Speed",
-                Description = "WalkSpeed while bringing the fruit back to base",
-                Placeholder = "150",
-                Default = "150",
-                Flag = "CT2ReturnSpeed",
-                Numeric = true,
-                Live = true,
-                Callback = speedFire,
-            })
-            registerFlag("CT2ReturnSpeed", speedElement, speedFire, speedState, "150")
-            if speedState.count == 0 then
-                speedFire("150")
-            end
-        end
         return element
     end
     function TabMethods.CreateSlider(tab, opts)
@@ -5589,6 +5545,28 @@ local function MakeLouisShim()
         registerFlag(opts.Flag, element, fire, state, default)
         if state.count == 0 then
             fire(default)
+        end
+        if opts.Name == "Hover carry speed" then
+            local speedFire, speedState = wrapCallback(function(value)
+                local speed = tonumber(value)
+                if speed then
+                    HoverSpeed.Value = math.clamp(speed, 10, 500)
+                end
+            end, normalizeInput)
+            local speedElement = createElement(tab, nil, "CreateInput", {
+                Name = "Hover carry speed",
+                Description = "Carry speed pas hover balik base",
+                Placeholder = "150",
+                Default = "150",
+                Flag = "CT2HoverCarrySpeed",
+                Numeric = true,
+                Live = true,
+                Callback = speedFire,
+            })
+            registerFlag("CT2HoverCarrySpeed", speedElement, speedFire, speedState, "150")
+            if speedState.count == 0 then
+                speedFire("150")
+            end
         end
         return element
     end
@@ -8716,16 +8694,8 @@ P[0] = function (up, ...)
                 local _wt = c110.v:CreateTab({Name = "Webhook", Desc = "Discord webhook notifications", Icon = "webhook"})
                 buildWebhookTab(_wt, R[55], c18.v)
             end do
-                local _tt = c110.v:CreateTab({Name = "Tracker", Desc = "Khusus Premium", Icon = "radar", Locked = true})
-                _tt:CreateSection("Tracker")
-                _tt:CreateButton({
-                    Name = "Khusus Premium 🔒",
-                    Desc = "Tracker cuma buat Premium",
-                    Icon = "lock",
-                    Callback = function ()
-                        extraNotify("Tracker", "Khusus Premium")
-                    end
-                })
+                local _tt = c110.v:CreateTab({Name = "Tracker", Desc = "Live fruit and tree tracker", Icon = "radar"})
+                buildTrackerTab(_tt, R[55])
             end do
                 local _st = c110.v:CreateTab({Name = "Steal", Desc = "Auto steal carried fruit", Icon = "swords"})
                 buildStealTab(_st, R[55], c18.v, c108.v)
@@ -8920,35 +8890,15 @@ P[0] = function (up, ...)
                 local _d = {}
                 local _el
                 _d.Name = "Travel Method"
-                _d.Desc = "Reset: reset-spawn at target. Walk: lane Z0 then hover Y5. Instant khusus Premium"
-                _d.Options = {"Reset", "Walk", "Instant 🔒"}
+                _d.Desc = "Reset: reset-spawn at target. Walk: lane Z0 then hover Y5. Instant: travel farm"
+                _d.Options = {"Reset", "Walk", "Instant"}
                 _d.Default = "Reset"
                 _d.Flag = "CT2TravelMethod"
                 _d.Callback = function (v)
-                    if v == "Instant" or v == "Instant 🔒" then
-                        local back = TravelState.Method
-                        if back == "Instant" then
-                            back = "Reset"
-                        end
-                        c18.v.travelMethod = SetTravelMethod(back)
-                        extraNotify("Travel", "Instant khusus Premium")
-                        task.defer(
-                            function ()
-                                if _el then
-                                    for _,
-                                    m in ipairs({"Set", "SetValue", "Update", "Refresh"}) do
-                                        local fn = _el[m]
-                                        if type(fn) == "function" then
-                                            pcall(fn, _el, back)
-                                            break
-                                        end
-                                    end
-                                end
-                            end
-                        )
-                    else
-                        c18.v.travelMethod = SetTravelMethod(v)
+                    if v == "Instant 🔒" then
+                        v = "Instant"
                     end
+                    c18.v.travelMethod = SetTravelMethod(v)
                 end
                 _el = R[112]:CreateDropdown(_d)
             end
