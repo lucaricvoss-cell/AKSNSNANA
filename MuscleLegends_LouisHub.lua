@@ -3,7 +3,7 @@
 -- Isi SCRIPT_URL dengan raw URL script ini kalau mau
 -- Auto Reconnect load ulang otomatis setelah teleport.
 -- ============================================================
-local SCRIPT_URL = "YOUR_RAW_URL"
+local SCRIPT_URL = "https://raw.githubusercontent.com/lucaricvoss-cell/UI-LIBRARY/refs/heads/main/UI%20Library.lua"
 local VERSION = "5.1.1"
 
 local COLORS = {
