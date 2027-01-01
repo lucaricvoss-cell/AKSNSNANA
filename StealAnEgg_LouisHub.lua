@@ -66,8 +66,7 @@ end
 --============================================================
 local Library, libraryLoadError
 for _, url in ipairs({
-    "https://raw.githubusercontent.com/louis10333-cloud/LouisHubUI/main/LouisHubUI.lua",
-    "https://raw.githubusercontent.com/louis10333-cloud/LouisHubUI/refs/heads/main/LouisHubUI.lua",
+    "https://raw.githubusercontent.com/lucaricvoss-cell/UI-LIBRARY/refs/heads/main/UI%20Library.lua"
 }) do
     local ok, result = pcall(function()
         local body = game:HttpGet(url)
