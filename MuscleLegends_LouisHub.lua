@@ -1,4 +1,4 @@
-local SCRIPT_URL = "YOUR_RAW_URL"
+local SCRIPT_URL = "https://raw.githubusercontent.com/lucaricvoss-cell/UI-LIBRARY/refs/heads/main/UI%20Library.lua"
 local VERSION = "5.1.2"
 
 local COLORS = {
