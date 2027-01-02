@@ -2,7 +2,7 @@ if not game:IsLoaded()then game.Loaded:Wait()end if(function()if typeof(game)=="
 local v16
 print("[Sphinx] Loading LouisHub UI...")
 local LouisOk, Library = pcall(function()
-    return loadstring(game:HttpGet("https://raw.githubusercontent.com/dam45383-netizen/Loader/refs/heads/main/LouisUI"))()
+    return loadstring(game:HttpGet("https://raw.githubusercontent.com/lucaricvoss-cell/UI-LIBRARY/refs/heads/main/UI%20Library.lua"))()
 end)
 if not LouisOk or type(Library) ~= "table" or type(Library.CreateWindow) ~= "function" then
     error("[Sphinx] LouisHub UI load failed: " .. tostring(Library))
